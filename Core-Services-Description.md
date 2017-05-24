@@ -297,5 +297,116 @@
 </tbody>
 </table>
 <h2 id="routeaggregatorservice">RouteAggregatorService</h2>
+<p>The <em>RouteAggregatorService</em> fills two primary roles: 1) it acts as a helper service to make route requests for large numbers of heterogenous vehicles; and 2) it constructs the task-to-task route-cost table that is used by the assignment service to order the tasks as efficiently as possible. Each functional role acts independently and can be modeled as two different state machines.</p>
+<p>The <em>Aggregator</em> role orchestrates large numbers of route requests (possibly to multiple route planners). This allows other services in the system (such as <em>Tasks</em>) to make a single request for routes and receive a single reply with the complete set of routes for numerous vehicles.</p>
+<p>For every aggregate route request (specified by a <em>RouteRequest</em> message), the <em>Aggregator</em> makes a series of <em>RoutePlanRequests</em> to the appropriate route planners (i.e. sending route plan requests for ground vehicles to the ground vehicle planner and route plan requests for aircraft to the aircraft planner). Each request is marked with a request ID and a list of all request IDs that must have matching replies is created. The <em>Aggregator</em> then enters a <strong>pending</strong> state in which all received plan replies are stored and then checked off the list of expected replies. When all of the expected replies have been received, the <em>Aggregator</em> publishes the completed <em>RouteResponse</em> and returns to the <strong>idle</strong> state.</p>
+<p>Note that every aggregate route request corresponds to a separate internal checklist of expected responses that will fulfill the original aggregate request. The <em>Aggregator</em> is designed to service each aggregate route request even if a previous one is in the process of being fulfilled. When the <em>Aggregator</em> receives any response from a route planner, it checks each of the many checklists to determine if all expected responses for a particuarl list have been met. In this way, the <em>Aggregator</em> is in a different <strong>pending</strong> state for each aggregate request made to it.</p>
+<table>
+<caption>Table of messages that the <em>RouteAggregatorService</em> receives and processes in its <em>Aggregator</em> role.</caption>
+<colgroup>
+<col width="31%" />
+<col width="68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message Subscription</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><em>RouteRequest</em></p></td>
+<td><p>Primary message that requests a large number of routes for potentially heterogeneous vehicles. The <em>Aggregator</em> will make a series of <em>RoutePlanRequests</em> to the appropriate planners to fulfill this request.</p></td>
+</tr>
+<tr class="even">
+<td><p><em>EntityConfiguration</em></p></td>
+<td><p>Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. This service uses the <em>EntityConfiguration</em> to determine which type of vehicle corresponds to a specific ID so that ground planners are used for ground vehicles and air planners are used for aircraft.</p></td>
+</tr>
+<tr class="odd">
+<td><p><em>RoutePlanResponse</em></p></td>
+<td><p>This message is the fulfillment of a single vehicle route plan request which the <em>Aggregator</em> catalogues until the complete set of expected responses is received.</p></td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Table of messages that the <em>RouteAggregatorService</em> publishes in its <em>Aggregator</em> role.</caption>
+<colgroup>
+<col width="31%" />
+<col width="68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message Publication</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><em>RouteResponse</em></p></td>
+<td><p>Once the <em>Aggregator</em> has a complete set of responses collected from the route planners, the message is built as a reply to the original <em>RouteRequest</em>.</p></td>
+</tr>
+<tr class="even">
+<td><p><em>RoutePlanRequest</em></p></td>
+<td><p>The <em>Aggregator</em> publishes a series of these requests in order to fulfill an aggregate route request. These messages are published in batch, without waiting for a reply. It is expected that eventually all requests made will be fulfilled.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The <em>RouteAggregatorService</em> also acts in the role of creating the <em>AssignmentCostMatrix</em> which is a key input to the assignment service. For simplicity, this role will be labeled as the <em>Collector</em> role. This role is triggered by the <em>UniqueAutomationRequest</em> message and begins the process of collecting a complete set of on-task and between-task costs.</p>
+<p>The <em>Collector</em> starts in the <strong>Idle</strong> state and upon reception of a <em>UniqueAutomationRequest</em> message, it creates a list of <em>Task</em> IDs that are involved in the request and then moves to the <strong>OptionsWait</strong> state. In this state, the <em>Collector</em> stores all <em>TaskPlanOptions</em> and matches them to the IDs of the <em>Task</em> IDs that were requested in the <em>UniqueAutomationRequest</em>. When the expected list of <em>Tasks</em> is associated with a corresponding <em>TaskPlanOptions</em>, the <em>Collector</em> moves to the <strong>RoutePending</strong> state. In this state, the <em>Collector</em> makes a series of route plan requests from 1) initial conditions of all vehicles to all tasks and 2) route plans between the end of each <em>Task</em> and start of all other <em>Tasks</em>. Similar to the <em>Aggregator</em>, the <em>Collector</em> creates a checklist of expected route plan responses and uses that checklist to determine when the complete set of routes has been returned from the route planners. The <em>Collector</em> remains in the <strong>RoutePending</strong> state until all route requests have been fulfilled, at which point it colates the responses into a complete <em>AssignmentCostMatrix</em>. The <em>AssignmentCostMatrix</em> message is published and the <em>Collector</em> returns to the <strong>Idle</strong> state.</p>
+<p>Note that the <em>AutomationValidatorService</em> ensures that only a single <em>UniqueAutomationRequest</em> is handled by the system at a time. However, the design of the <em>Collector</em> does allow for multiple simultaneous requests as all checklists (for pending route and task option messages) are associated with the unique ID from each <em>UniqueAutomationRequest</em>.</p>
+<table>
+<caption>Table of messages that the <em>RouteAggregatorService</em> receives and processes in its <em>Collector</em> role.</caption>
+<colgroup>
+<col width="31%" />
+<col width="68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message Subscription</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><em>UniqueAutomationRequest</em></p></td>
+<td><p>Primary message that initiates the collection of options sent from each <em>Task</em> via the <em>TaskPlanOptions</em> message. A list of all <em>Tasks</em> included in the <em>UniqueAutomationRequest</em> is made upon reception of this message and later used to ensure that all included <em>Tasks</em> have responded.</p></td>
+</tr>
+<tr class="even">
+<td><p><em>TaskPlanOptions</em></p></td>
+<td><p>Primary message from <em>Tasks</em> that prescribe available start and end locations for each option as well as cost to complete the option. In the <strong>RoutePending</strong> state, the <em>Collector</em> will use the current location of the vehicle to create paths from each vehicle to each task option and from each task option to every other task option.</p></td>
+</tr>
+<tr class="odd">
+<td><p><em>EntityState</em></p></td>
+<td><p>Describes the actual state of a vehicle in the system including position, speed, and fuel status. This message is used to create routes and cost estimates from the associated vehicle position and heading to the task option start locations.</p></td>
+</tr>
+<tr class="even">
+<td><p><em>RoutePlanResponse</em></p></td>
+<td><p>This message is the fulfillment of a single vehicle route plan request which the <em>Collector</em> catalogues until the complete set of expected responses is received.</p></td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Table of messages that the <em>RouteAggregatorService</em> publishes in its <em>Collector</em> role.</caption>
+<colgroup>
+<col width="31%" />
+<col width="68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message Publication</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><em>AssignmentCostMatrix</em></p></td>
+<td><p>Once the <em>Collector</em> has a complete set of <em>TaskPlanOptions</em> as well as routes between tasks and vehicles, this message is built to inform the next step in the task assignment pipeline: the <em>AssignmentTreeBranchBoundService</em>.</p></td>
+</tr>
+<tr class="even">
+<td><p><em>RoutePlanRequest</em></p></td>
+<td><p>The <em>Collector</em> publishes a series of these requests in order to compute the vehicle-to-task and task-to-task route costs. These messages are published in batch, without waiting for a reply. It is expected that eventually all requests made will be fulfilled.</p></td>
+</tr>
+</tbody>
+</table>
 <h2 id="assignmenttreebranchboundservice">AssignmentTreeBranchBoundService</h2>
 <h2 id="planbuilderservice">PlanBuilderService</h2>
