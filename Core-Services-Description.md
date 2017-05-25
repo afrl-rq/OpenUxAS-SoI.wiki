@@ -352,7 +352,7 @@
 </tbody>
 </table>
 <p>The <em>RouteAggregatorService</em> also acts in the role of creating the <em>AssignmentCostMatrix</em> which is a key input to the assignment service. For simplicity, this role will be labeled as the <em>Collector</em> role. This role is triggered by the <em>UniqueAutomationRequest</em> message and begins the process of collecting a complete set of on-task and between-task costs.</p>
-<p>The <em>Collector</em> starts in the <strong>Idle</strong> state and upon reception of a <em>UniqueAutomationRequest</em> message, it creates a list of <em>Task</em> IDs that are involved in the request and then moves to the <strong>OptionsWait</strong> state. In this state, the <em>Collector</em> stores all <em>TaskPlanOptions</em> and matches them to the IDs of the <em>Task</em> IDs that were requested in the <em>UniqueAutomationRequest</em>. When the expected list of <em>Tasks</em> is associated with a corresponding <em>TaskPlanOptions</em>, the <em>Collector</em> moves to the <strong>RoutePending</strong> state. In this state, the <em>Collector</em> makes a series of route plan requests from 1) initial conditions of all vehicles to all tasks and 2) route plans between the end of each <em>Task</em> and start of all other <em>Tasks</em>. Similar to the <em>Aggregator</em>, the <em>Collector</em> creates a checklist of expected route plan responses and uses that checklist to determine when the complete set of routes has been returned from the route planners. The <em>Collector</em> remains in the <strong>RoutePending</strong> state until all route requests have been fulfilled, at which point it colates the responses into a complete <em>AssignmentCostMatrix</em>. The <em>AssignmentCostMatrix</em> message is published and the <em>Collector</em> returns to the <strong>Idle</strong> state.</p>
+<p>The <em>Collector</em> starts in the <strong>Idle</strong> state and upon reception of a <em>UniqueAutomationRequest</em> message, it creates a list of <em>Task</em> IDs that are involved in the request and then moves to the <strong>OptionsWait</strong> state. In this state, the <em>Collector</em> stores all <em>TaskPlanOptions</em> and matches them to the IDs of the <em>Task</em> IDs that were requested in the <em>UniqueAutomationRequest</em>. When the expected list of <em>Tasks</em> is associated with a corresponding <em>TaskPlanOptions</em>, the <em>Collector</em> moves to the <strong>RoutePending</strong> state. In this state, the <em>Collector</em> makes a series of route plan requests from 1) initial conditions of all vehicles to all tasks and 2) route plans between the end of each <em>Task</em> and start of all other <em>Tasks</em>. Similar to the <em>Aggregator</em>, the <em>Collector</em> creates a checklist of expected route plan responses and uses that checklist to determine when the complete set of routes has been returned from the route planners. The <em>Collector</em> remains in the <strong>RoutePending</strong> state until all route requests have been fulfilled, at which point it collates the responses into a complete <em>AssignmentCostMatrix</em>. The <em>AssignmentCostMatrix</em> message is published and the <em>Collector</em> returns to the <strong>Idle</strong> state.</p>
 <p>Note that the <em>AutomationValidatorService</em> ensures that only a single <em>UniqueAutomationRequest</em> is handled by the system at a time. However, the design of the <em>Collector</em> does allow for multiple simultaneous requests as all checklists (for pending route and task option messages) are associated with the unique ID from each <em>UniqueAutomationRequest</em>.</p>
 <table>
 <caption>Table of messages that the <em>RouteAggregatorService</em> receives and processes in its <em>Collector</em> role.</caption>
@@ -409,4 +409,55 @@
 </tbody>
 </table>
 <h2 id="assignmenttreebranchboundservice">AssignmentTreeBranchBoundService</h2>
+<p>The <em>AssignmentTreeBranchBoundService</em> is a service that does the primary computation to determine an efficient ordering and assignment of all <em>Tasks</em> to the available vehicles. The assignment algorithm reasons only at the cost level; in other words, the assignment itself does not directly consider vehicle motion but rather it uses estimates of that motion cost. The cost estimates are provided by the <em>Tasks</em> (for on-task costs) and by the <em>RouteAggregatorService</em> for task-to-task travel costs.</p>
+<p>The <em>AssignmentTreeBranchBoundService</em> can be configured to optimize based on cumulative team cost (i.e. sum total of time required from each vehicle) or the maximium time of final task completion (i.e. only the final time of total mission completion is minimized). For either optimization type, this service will first find a feasible solution by executing a depth-first, greedy search. Although it is possible to request a mission for which <strong>no</strong> feasible solution exists, the vast majority of missions are underconstrained and have an exponential (relative to numbers of vehicles and tasks) number of solutions from which an efficient one must be discovered.</p>
+<p>After the <em>AssignmentTreeBranchBoundService</em> obtains a greedy solution to the assignment problem, it will continue to search the space of possibilities via backtracking up the tree of possibilities and <em>branching</em> at descision points. The cost of the greedy solution acts as a <em>bound</em> beyond which no solution is be considered. In other words, as more efficient solutions are discovered, any partial solution that exeeds the cost of the current best solution will immediately be abandoned (cut) to focus search effort in the part of the space that could possibly lead to better solutions. In this way, solution search progresses until all possibilities have been exhausted or a pre-determined tree size has been searched. By placing an upper limit on the size of the tree to search, worst-case bounds on computation time can be made to ensure desired responsiveness from the <em>AssignmentTreeBranchBoundService</em>.</p>
+<p>General assignment problems do not normally allow for specification of <em>Task</em> relationships. However, the <em>AssignmentTreeBranchBoundService</em> relies on the ability to specify <em>Task</em> relationships via Process Algebra constraints. This enables creation of moderately complex missions from simple atomic <em>Tasks</em>. Adherence to Process Algebra constraints also allows <em>Tasks</em> to describe their <em>option</em> relationships. The Process Algebra relationships of a particular <em>Task</em> option are directly substituted into and replace the original <em>Task</em> in the mission-level Process Algebra specification. Due to the heavy reliance on Process Algebra specifications, any assignment service that replaces <em>AssignmentTreeBranchBoundService</em> must also guarantee satisfaction of such specifications.</p>
+<p>The behavior of the <em>AssignmentTreeBranchBoundService</em> is straight-foward. Upon reception of a <em>UniqueAutomationRequest</em>, this service enters the <strong>wait</strong> state and remains in this state until a complete set of <em>TaskPlanOptions</em> and an <em>AssignmentCostMatrix</em> message have been received. In the <strong>wait</strong> state, a running list of the expected <em>TaskPlanOptions</em> is maintained and checked off when received. Upon receiving the <em>AssignmentCostMatrix</em> (which should be received strictly after the <em>TaskPlanOptions</em> due to the behavior of the <em>RouteAggregatorService</em>), this service conducts the branch-and-bound search to determine the proper ordering and assignment of <em>Tasks</em> to vehicles. The results of the optimization are packaged into the <em>TaskAssignmentSummary</em> and published, at which point this service returns to the <strong>idle</strong> state.</p>
+<table>
+<caption>Table of messages that the <em>AssignmentTreeBranchBoundService</em> receives and processes.</caption>
+<colgroup>
+<col width="31%" />
+<col width="68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message Subscription</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><em>UniqueAutomationRequest</em></p></td>
+<td><p>Sentinel message that initiates the collection of options sent from each <em>Task</em> via the <em>TaskPlanOptions</em> message. A list of all <em>Tasks</em> included in the <em>UniqueAutomationRequest</em> is made upon reception of this message and later used to ensure that all included <em>Tasks</em> have responded.</p></td>
+</tr>
+<tr class="even">
+<td><p><em>TaskPlanOptions</em></p></td>
+<td><p>Primary message from <em>Tasks</em> that prescribe available start and end locations for each option as well as cost to complete the option. In the <strong>wait</strong> state, this service will store all reported options for use in calculating mission cost for vehicles when considering possible assignments.</p></td>
+</tr>
+<tr class="odd">
+<td><p><em>AssignmentCostMatrix</em></p></td>
+<td><p>Primary message that initiates the task assignment optimization. This message contains the task-to-task routing cost estimates and is a key factor in determining which vehicle could most efficiently reach a <em>Task</em>. Coupled with the on-task costs captured in the <em>TaskPlanOptions</em>, a complete reasoning over both traveling to and completing a <em>Task</em> can be looked up during the search over possible <em>Task</em> orderings.</p></td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Table of messages that the <em>AssignmentTreeBranchBoundService</em> publishes.</caption>
+<colgroup>
+<col width="31%" />
+<col width="68%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message Publication</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><em>TaskAssignmentSummary</em></p></td>
+<td><p>The singular message published by this service which precisely describes the proper ordering of <em>Tasks</em> and the vehicles that are assigned to complete each <em>Task</em>.</p></td>
+</tr>
+</tbody>
+</table>
 <h2 id="planbuilderservice">PlanBuilderService</h2>
