@@ -330,7 +330,8 @@ Once all ''Tasks'' have reponded with a ''TaskImplementationResponse'', the ''Pl
 
 <hr>
 <hr>
-==XXService (template)==
+= (Template for service descriptions)=
+==XXService==
 ((--add description here--))
 
 ===Received messages===
