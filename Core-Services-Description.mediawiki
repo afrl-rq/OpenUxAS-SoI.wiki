@@ -1,4 +1,18 @@
 __TOC__
+
+=List of Services=
+* [[Core-Services-Description#AssignmentTreeBranchBoundService | AssignmentTreeBranchBoundService]]
+* [[Core-Services-Description#AutomationRequestValidatorService | AutomationRequestValidatorService]]
+* [[Core-Services-Description#OperatingRegionStateService | OperatingRegionStateService]]
+* [[Core-Services-Description#OsmPlannerService | OsmPlannerService]]
+* [[Core-Services-Description#PlanBuilderService | PlanBuilderService]]
+* [[Core-Services-Description#RouteAggregatorService | RouteAggregatorService]]
+* [[Core-Services-Description#RoutePlannerVisibilityService | RoutePlannerVisibilityService]]
+* [[Core-Services-Description#SensorManagerService | SensorManagerService]]
+* [[Core-Services-Description#ServiceManager | ServiceManager]]
+* [[Core-Services-Description#TaskManager | TaskManager]]
+* [[Core-Services-Description#WaypointPlanManagerService | WaypointPlanManagerService]]
+
 ==AutomationRequestValidatorService==
 This service provides a simple sanity check on external automation requests. It also queues requests and tags them with unique identifiers, feeding them into the system one at a time.
 
@@ -274,7 +288,15 @@ The behavior of the ''AssignmentTreeBranchBoundService'' is straight-foward. Upo
 
 ==PlanBuilderService==
 
+==OperatingRegionStateService==
 
+==OsmPlannerService==
+
+==SensorManagerService==
+
+==ServiceManager==
+
+==WaypointPlanManagerService==
 
 <hr>
 <hr>
