@@ -330,7 +330,7 @@ Once all ''Tasks'' have reponded with a ''TaskImplementationResponse'', the ''Pl
 
 <hr>
 <hr>
-= (Template for service descriptions)=
+=(Template for service descriptions)=
 ==XXService==
 ((--add description here--))
 
