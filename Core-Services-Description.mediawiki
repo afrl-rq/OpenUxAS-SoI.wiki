@@ -182,7 +182,7 @@ For every aggregate route request (specified by a ''RouteRequest'' message), the
 
 Note that every aggregate route request corresponds to a separate internal checklist of expected responses that will fulfill the original aggregate request. The ''Aggregator'' is designed to service each aggregate route request even if a previous one is in the process of being fulfilled. When the ''Aggregator'' receives any response from a route planner, it checks each of the many checklists to determine if all expected responses for a particuar list have been met. In this way, the ''Aggregator'' is in a different '''pending''' state for each aggregate request made to it.
 
-===Received messages===
+====Received messages====
 {| class="wikitable"
 |+Table of messages that the ''RouteAggregatorService'' receives and processes in its ''Aggregator'' role.
 |- style="text-align: center;"
@@ -195,7 +195,7 @@ Note that every aggregate route request corresponds to a separate internal check
 |''RoutePlanResponse''||This message is the fulfillment of a single vehicle route plan request which the ''Aggregator'' catalogues until the complete set of expected responses is received.
 |}
 
-===Published messages===
+====Published messages====
 {| class="wikitable"
 |+Table of messages that the ''RouteAggregatorService'' publishes in its ''Aggregator'' role.
 |- style="text-align: center;"
@@ -213,7 +213,7 @@ The ''Collector'' starts in the '''Idle''' state and upon reception of a ''Uniqu
 
 Note that the ''AutomationValidatorService'' ensures that only a single ''UniqueAutomationRequest'' is handled by the system at a time. However, the design of the ''Collector'' does allow for multiple simultaneous requests as all checklists (for pending route and task option messages) are associated with the unique ID from each ''UniqueAutomationRequest''.
 
-===Received messages===
+====Received messages====
 {| class="wikitable"
 |+Table of messages that the ''RouteAggregatorService'' receives and processes in its ''Collector'' role.
 |- style="text-align: center;"
@@ -228,7 +228,7 @@ Note that the ''AutomationValidatorService'' ensures that only a single ''Unique
 |''RoutePlanResponse''||This message is the fulfillment of a single vehicle route plan request which the ''Collector'' catalogues until the complete set of expected responses is received.
 |}
 
-===Published messages===
+====Published messages====
 {| class="wikitable"
 |+Table of messages that the ''RouteAggregatorService'' publishes in its ''Collector'' role.
 |- style="text-align: center;"
