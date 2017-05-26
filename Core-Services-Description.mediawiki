@@ -1,5 +1,7 @@
 This is the pretty-printed version of: [https://github.com/afrl-rq/OpenUxAS/blob/develop/doc/reference/UserManual/Services/CoreServices.md ./doc/reference/UserManual/Services/CoreServices.md]
 
+This wikipage was last updated: 2017-05-27, 11:38am.
+
 __TOC__
 
 =List of Services=
