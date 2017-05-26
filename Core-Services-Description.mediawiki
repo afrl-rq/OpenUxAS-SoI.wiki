@@ -18,7 +18,7 @@ __TOC__
 * ServiceManager
 * WaypointPlanManagerService
 
-=Service Descriptions=
+=Service and Message Descriptions=
 
 ==AutomationRequestValidatorService==
 This service provides a simple sanity check on external automation requests. It also queues requests and tags them with unique identifiers, feeding them into the system one at a time.
