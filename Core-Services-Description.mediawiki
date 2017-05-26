@@ -237,7 +237,7 @@ Using the list of ordered ''Tasks'' dictated by the ''TaskAssignmentSummary'', t
 
 Once all ''Tasks'' have reponded with a ''TaskImplementationResponse'', the ''PlanBuilderService'' links all waypoints for each vehicle into a complete ''MissionCommand''. The total set of ''MissionCommands'' are collected into the ''UniqueAutomationResponse'' which is broadcast to the system and represents a complete solution to the original ''AutomationRequest''. At this point, the ''PlanBuilderService'' returns to the ''idle'' state.
 
-==Received messages===
+===Received messages===
 {| class="wikitable"
 |+Table of messages that the ''PlanBuilderService'' receives and processes.
 |'''Message Subscription'''||'''Description'''
@@ -259,7 +259,7 @@ Once all ''Tasks'' have reponded with a ''TaskImplementationResponse'', the ''Pl
 ==XXService (template)==
 ((--add description here--))
 
-==Received messages===
+===Received messages===
 {| class="wikitable"
 |+Table of messages that the ''XXService'' receives and processes.
 |'''Message Subscription'''||'''Description'''
