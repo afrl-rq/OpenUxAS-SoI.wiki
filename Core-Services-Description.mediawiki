@@ -41,23 +41,23 @@ This service also includes a parameter that allows an optional ''timeout'' value
 |-
 |'''Message Subscription'''||'''Description'''
 |-
-|''AutomationRequest''<br>1 ms||Primary message to request a set of Tasks to be completed by a set of vehicles in a particular airspace configuration (described by an ''OperatingRegion'').
+|''AutomationRequest''<br>(1 ms work)||Primary message to request a set of Tasks to be completed by a set of vehicles in a particular airspace configuration (described by an ''OperatingRegion'').
 |-
-|''EntityConfiguration''||Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. Any vehicle requested in an ''AutomationRequest'' must previously be described by an associated ''EntityConfiguration''.
+|''EntityConfiguration''<br>(0 ms work)||Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. Any vehicle requested in an ''AutomationRequest'' must previously be described by an associated ''EntityConfiguration''.
 |-
-|''EntityState''||Describes the actual state of a vehicle in the system including position, speed, and fuel status. Each vehicle in an ''AutomationRequest'' must have reported its state.
+|''EntityState''<br>(0 ms work)||Describes the actual state of a vehicle in the system including position, speed, and fuel status. Each vehicle in an ''AutomationRequest'' must have reported its state.
 |-
-|''Task''||Details a particular task that will be referenced (by ID) in an ''AutomationRequest''.
+|''Task''<br>(1 ms work)||Details a particular task that will be referenced (by ID) in an ''AutomationRequest''.
 |-
-|''TaskInitialized''||Indicates that a particular task is ready to proceed with the task assignment sequence. Each task requested in the ''AutomationRequest'' must be initialized before a ''UniqueAutomationRequest'' is published.
+|''TaskInitialized''<br>(0 ms work)||Indicates that a particular task is ready to proceed with the task assignment sequence. Each task requested in the ''AutomationRequest'' must be initialized before a ''UniqueAutomationRequest'' is published.
 |-
-|''KeepOutZone''||Polygon description of a region in which vehicles must not travel. If referenced by the ''OperatingRegion'' in the ''AutomationRequest'', zone must exist for request to be valid.
+|''KeepOutZone''<br>(0 ms work)||Polygon description of a region in which vehicles must not travel. If referenced by the ''OperatingRegion'' in the ''AutomationRequest'', zone must exist for request to be valid.
 |-
-|''KeepInZone''||Polygon description of a region in which vehicles must remain during travel. If referenced by the ''OperatingRegion'' in the ''AutomationRequest'', zone must exist for request to be valid.
+|''KeepInZone''<br>(0 ms work)||Polygon description of a region in which vehicles must remain during travel. If referenced by the ''OperatingRegion'' in the ''AutomationRequest'', zone must exist for request to be valid.
 |-
-|''OperatingRegion''||Collection of ''KeepIn'' and ''KeepOut'' zones that describe the allowable space for vehicular travel. Must be defined for ''AutomationRequest'' to be valid.
+|''OperatingRegion''<br>(1 ms work)||Collection of ''KeepIn'' and ''KeepOut'' zones that describe the allowable space for vehicular travel. Must be defined for ''AutomationRequest'' to be valid.
 |-
-|''UniqueAutomationResponse''||Completed response from the rest of the task assignment process. Indicates that the next ''AutomationRequest'' is ready to be processed.
+|''UniqueAutomationResponse''<br>(1 ms work)||Completed response from the rest of the task assignment process. Indicates that the next ''AutomationRequest'' is ready to be processed.
 |}
 
 ===Published messages===
