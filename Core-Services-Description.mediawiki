@@ -41,7 +41,7 @@ This service also includes a parameter that allows an optional ''timeout'' value
 |-
 |'''Message Subscription'''||'''Description'''
 |-
-|''AutomationRequest''||Primary message to request a set of Tasks to be completed by a set of vehicles in a particular airspace configuration (described by an ''OperatingRegion'').
+|''AutomationRequest''<br>1 ms||Primary message to request a set of Tasks to be completed by a set of vehicles in a particular airspace configuration (described by an ''OperatingRegion'').
 |-
 |''EntityConfiguration''||Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. Any vehicle requested in an ''AutomationRequest'' must previously be described by an associated ''EntityConfiguration''.
 |-
