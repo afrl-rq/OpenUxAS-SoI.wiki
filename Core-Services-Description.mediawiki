@@ -32,8 +32,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>AutomationRequestValidatorService</em> receives and processes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -119,8 +119,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>AutomationRequestValidatorService</em> publishes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -149,8 +149,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>TaskManagerService</em> receives and processes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -188,8 +188,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>TaskManagerService</em> publishes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -226,8 +226,8 @@ __TOC__
 <table>
 <caption>Table of messages that a general <em>Task</em> receives and processes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -261,8 +261,8 @@ __TOC__
 <table>
 <caption>Table of messages that a general <em>Task</em> publishes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -301,8 +301,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>RoutePlannerVisibilityService</em> receives and processes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -340,8 +340,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>RoutePlannerVisibilityService</em> publishes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -364,8 +364,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>RouteAggregatorService</em> receives and processes in its <em>Aggregator</em> role.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -391,8 +391,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>RouteAggregatorService</em> publishes in its <em>Aggregator</em> role.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -417,8 +417,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>RouteAggregatorService</em> receives and processes in its <em>Collector</em> role.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -448,8 +448,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>RouteAggregatorService</em> publishes in its <em>Collector</em> role.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -477,8 +477,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>AssignmentTreeBranchBoundService</em> receives and processes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -504,8 +504,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>AssignmentTreeBranchBoundService</em> publishes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -528,8 +528,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>PlanBuilderService</em> receives and processes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
@@ -559,8 +559,8 @@ __TOC__
 <table>
 <caption>Table of messages that the <em>PlanBuilderService</em> publishes.</caption>
 <colgroup>
-<col width="31%" />
-<col width="68%" />
+<col width="31%"></col>
+<col width="68%"></col>
 </colgroup>
 <thead>
 <tr class="header">
