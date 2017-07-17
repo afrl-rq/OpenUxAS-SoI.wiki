@@ -1,6 +1,6 @@
-This is the pretty-printed version of: [https://github.com/afrl-rq/OpenUxAS/blob/develop/doc/reference/UserManual/Services/CoreServices.md ./doc/reference/UserManual/Services/CoreServices.md]. It was generated using the command '''pandoc -o CoreServices.html -f markdown -t mediawiki CoreServices.md'''
+This is the pretty-printed version of: [https://github.com/afrl-rq/OpenUxAS/blob/develop/doc/reference/UserManual/Services/CoreServices.md ./doc/reference/UserManual/Services/CoreServices.md]. It was generated using the command:<br> <pre>pandoc -o CoreServices.html -f markdown -t mediawiki CoreServices.md</pre>
 
-This wikipage was last updated: 2017-05-27, 11:38am.
+This wikipage was last updated: 2017-07-17, 1:52pm.
 
 __TOC__
 
