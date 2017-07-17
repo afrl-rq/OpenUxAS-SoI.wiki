@@ -1,6 +1,6 @@
 This is the pretty-printed version of: [https://github.com/afrl-rq/OpenUxAS/blob/develop/doc/reference/UserManual/Services/CoreServices.md ./doc/reference/UserManual/Services/CoreServices.md]. It was generated using the command:<br> <pre>pandoc -f markdown -t mediawiki -o CoreServices.html CoreServices.md</pre>
 
-This wikipage was last updated: 2017-07-17, 1:52pm.
+This wikipage was last updated: 2017-07-17, 4:56pm.
 
 __TOC__
 
@@ -102,7 +102,7 @@ This service also includes a parameter that allows an optional ''timeout'' value
 |-
 |
 <pre>(1 ms work)</pre>
-| Add to internal storage for use in validation step.<br> '''idle''' -&gt; '''idle''', normal operation should preclude receiving this message in the '''idle''' state<br> '''busy''': if response ID matches request ID at top of queue, remove request from queue. If queue empty, -&gt; '''idle''' otherwise, -&gt; '''busy''', emit request message at top of queue.
+| If response ID does not match request ID at top of queue, ignore and remain in current state. Otherwise:<br> '''idle''' -&gt; '''idle''', normal operation should preclude receiving this message in the '''idle''' state<br> '''busy''', emit corresponding ''AutomationResponse''<br> If queue is empty, '''busy''' -&gt; '''idle''', else<br> '''busy''' -&gt; '''busy''', emit request message at top of queue
 |}
 
 {|
@@ -209,20 +209,47 @@ A general ''Task'' is comprised of up to nine states with each state correspondi
 !width="31%"| Message Subscription
 !width="68%"| Description
 |-
-| ''UniqueAutomationRequest'' (2 ms work)
+| ''UniqueAutomationRequest''
 | Indicates which ''Tasks'' are to be considered as well as the set of vehicles that can be used to fulfill those ''Tasks''. Upon reception of this message, if a ''Task'' ID is included, it will publish ''TaskPlanOptions''.
 |-
-| ''TaskImplementationRequest'' (2 ms work)
+|
+<pre>(2 ms work)</pre>
+| If included in the request, begin process of calculating task options and costs by emitting ''SensorFootprintRequests''<br> '''Idle''' -&gt; '''SensorRequest''' in normal operation<br> '''OptionSelected''' -&gt; '''SensorRequest''', when interrupted
+|-
+| ''TaskImplementationRequest''
 | After an assignment has been made, each ''Task'' involved is requested to build the final set of waypoints that complete the ''Task'' and corresponding selected option. A ''Task'' must build the route '''to''' the ''Task'' as well as waypoints that implement the ''Task''. For each on-task waypoint, the ''AssociatedTaskList'' must include the ''Task'' ID.
 |-
-| ''EntityConfiguration'' (0 ms work)
+|
+<pre>(2 ms work)</pre>
+| '''OptionsPublished''' -&gt; '''FinalRoutes''', emit ''RouteRequest'' to determine final waypoint routes needed for implementation
+|-
+| ''EntityConfiguration''
 | Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. ''Tasks'' can reason over sensor and vehicle capabilites to present the proper options to other parts of the system. If a vehicle does not have the capability to fulfill the ''Task'' (e.g. does not have a proper sensor), then the ''Task'' shall not include that vehicle ID in the list of eligible entities reported as part of an option.
 |-
-| ''EntityState'' (0 ms work)
+|
+<pre>(0 ms work)</pre>
+| Add to internal storage for use in calculating options<br> No state change
+|-
+| ''EntityState''
 | Describes the actual state of a vehicle in the system including position, speed, and fuel status. This message is primary feedback mechanism used for ''Tasks'' to switch to an '''Active''' state. When a ''Task'' ID is listed in the ''AssociatedTaskList'' of an ''EntityState'' message, the ''Task'' is allowed to update waypoints and sensor commands at will.
 |-
-| ''RouteResponse'' (1 ms work)
+|
+<pre>(0 ms work)</pre>
+| '''OptionSelected''': if ''Task'' ID is listed in ''AssociatedTaskList'', then -&gt; '''Active'''<br> '''Active''': if ''Task'' ID is NOT listed in ''AssociatedTaskList'', then -&gt; '''Completed'''
+|-
+| ''RouteResponse''
 | Collection of route plans that fulfill a set of requests for navigation through an ''OperatingRegion''. A ''Task'' must request the waypoints to route a vehicle from its last to the start of the ''Task''. Additionally, this message can be used to obtain on-task waypoints.
+|-
+|
+<pre>(1 ms work)</pre>
+| '''OptionRoutes''' -&gt; '''OptionsPublished''', emit ''TaskPlanOptions''<br> '''FinalRoutes''' -&gt; '''OptionSelected''', emit ''TaskImplementationResponse''
+|-
+| ''SensorFootprintResponse''
+| Collection of sensor information at different conditions corresponding to a ''SensorFootprintRequests'' message. Used to determine if a particular entity with known sensor payloads can meet the sensor resolution constraints required to fulfill this ''Task''.
+|-
+|
+<pre>(1 ms work)</pre>
+| '''SensorRequest''' -&gt; '''OptionRoutes''', emit ''RouteRequest'' to determine on-''Task'' waypoints
 |}
 
 {|
@@ -238,6 +265,9 @@ A general ''Task'' is comprised of up to nine states with each state correspondi
 |-
 | ''RouteRequest''
 | Collection of route plan requests to leverage the route planner capability of constructing waypoints that adhere to the designated ''OperatingRegion''. This request is made for waypoints en-route to the ''Task'' as well as on-task waypoints.
+|-
+| ''SensorFootprintRequests''
+| Collection of requests to the ''SensorManagerService'' to determine ground-sample distances possible for each potential entity. Uses camera and gimbal information from the cached ''EntityConfiguration'' messages.
 |-
 | ''VehicleActionCommand''
 | When a ''Task'' is '''Active''', it is allowed to update sensor navigation commands to on-task vehicles. This message is used to directly command the vehicle to use the updated behaviors calculated by the ''Task''.
@@ -261,23 +291,40 @@ Due to the need to search over many possible orderings of ''Tasks'' during an as
 !width="31%"| Message Subscription
 !width="68%"| Description
 |-
-| ''RoutePlanRequest'' (10 ms work)
-| Primary message that describes a route plan request. A request considers only a single vehicle in a single ''OperatingRegion'' although it can request multiple pairs of start and end locations with a single message.
+| ''RoutePlanRequest'' &quot;AircraftPathPlanner&quot;
+| Primary message that describes a route plan request. A request considers only a single vehicle in a single ''OperatingRegion'' although it can request multiple pairs of start and end locations with a single message.<br> In addition to subscribing to ''RoutePlanRequest'', this service also subscribes to the group mailbox &quot;AircraftPathPlanner&quot;. Upon reception of a message on this channel, the service will process it as if it came over the broadcast channel. The return message always uses return-to-sender addressing.
 |-
-| ''KeepOutZone'' (0 ms work)
+|
+<pre>(10 ms work)</pre>
+| For each start/end pair, this service will compute a path that respects the geometric constraints imposed by the corresponding ''OperatingRegion''. For each start/end pair, the route planner could reasonably work for 10ms to complete the calculation. Once all have been calculated, emits ''RoutePlanResponse''.
+|-
+| ''KeepOutZone''
 | Polygon description of a region in which vehicles must not travel. This service will track all ''KeepOutZones'' to compose them upon reception of an ''OperatingRegion''.
 |-
-| ''KeepInZone'' (0 ms work)
+|
+<pre>(0 ms work)</pre>
+| Store for use during calculation of operating region map
+|-
+| ''KeepInZone''
 | Polygon description of a region in which vehicles must remain during travel. This service will track all ''KeepInZones'' to compose them upon reception of an ''OperatingRegion''.
 |-
-| ''OperatingRegion'' (20 ms work)
+|
+<pre>(0 ms work)</pre>
+| Store for use during calculation of operating region map
+|-
+| ''OperatingRegion''
 | Collection of ''KeepIn'' and ''KeepOut'' zones that describe the allowable space for vehicular travel. When received, this service creates a visibility graph considering the zones referenced by this ''OperatingRegion''. Upon ''RoutePlanRequest'' the visibility graph corresponding to the ''OperatingRegion'' ID is retreived and manipulated to add start/end locations and perform the shortest path search.
 |-
-| ''EntityConfiguration'' (20 ms work)
+|
+<pre>(20 ms work)</pre>
+| To respond quickly to ''RoutePlanRequest'' messages, the ''RoutePlannerVisibilityService'' will create a pre-processed map using the geometric constraints from the ''OperatingRegion''. The result is stored for later requests.
+|-
+| ''EntityConfiguration''
 | Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. This service calculates the minimum turn radius of the entity by using the max bank angle and nominal speed. Requested routes are then returned at the nominal speed and with turns approximating the minimum turn radius.
 |-
-| &quot;AircraftPathPlanner&quot; (10 ms work)
-| In addition to subscribing to the above broadcasted messages, this service also subscribes to the group mailbox for path planners that service aircraft requests. Upon reception of a message on this channel, the service will check for one of the above messages and process it as if it came from over the broadcast channel. In either case, the return message always uses return-to-sender addressing.
+|
+<pre>(20 ms work)</pre>
+| Stored for use during ''RoutePlanRequest''s. Also used to update operating region maps based on the capability of the entity.
 |}
 
 {|
