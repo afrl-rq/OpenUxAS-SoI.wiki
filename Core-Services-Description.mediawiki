@@ -131,23 +131,47 @@ When ''TaskManagerService'' receives a ''RemoveTasks'' message, it will form the
 !width="31%"| Message Subscription
 !width="68%"| Description
 |-
-| ''Task'' (1 ms work)
+| ''Task''
 | Primary message that describes a particular task. The task manager will make the appropriate service creation message to build a service that directly handles this requested Task.
 |-
-| ''RemoveTasks'' (1 ms work)
+|
+<pre>(1 ms work)</pre>
+| Emit ''CreateNewService'' message
+|-
+| ''RemoveTasks''
 | Indicates that Task is no longer needed and will not be included in future ''AutomationRequest'' messages. Task manager will send the proper ''KillService'' message to remove the service that was constructed to handle the requested Task.
 |-
-| ''EntityConfiguration'' (0 ms work)
+|
+<pre>(1 ms work)</pre>
+| Emit ''KillService'' message corresponding to ''Task''
+|-
+| ''EntityConfiguration''
 | Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. New Tasks are informed of all known entities upon creation.
 |-
-| ''EntityState'' (0 ms work)
+|
+<pre>(0 ms work)</pre>
+| Store to report during ''Task'' creation
+|-
+| ''EntityState''
 | Describes the actual state of a vehicle in the system including position, speed, and fuel status. New Tasks are informed of all known entity states upon creation.
 |-
-| ''AreaOfInterest'' ''LineOfInterest'' ''PointOfInterest'' (0 ms work)
+|
+<pre>(0 ms work)</pre>
+| Store to report during ''Task'' creation
+|-
+| ''AreaOfInterest''<br> ''LineOfInterest''<br> ''PointOfInterest''
 | Describes known geometries of areas, lines, and points. New Tasks are informed of all such named areas upon creation.
 |-
-| ''MissionCommand'' (0 ms work)
+|
+<pre>(0 ms work)</pre>
+| Store to report during ''Task'' creation
+|-
+| ''MissionCommand''
 | Describes current set of waypoints that a vehicle is following. New Tasks are informed of all known current waypoint routes upon creation.
+|-
+|
+<pre>(0 ms work)</pre>
+| Store to report during ''Task'' creation
 |}
 
 {|
