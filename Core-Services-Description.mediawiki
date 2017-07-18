@@ -21,6 +21,7 @@ __TOC__
 * WaypointPlanManagerService
 
 =Service and Message Descriptions=
+
 == AutomationRequestValidatorService ==
 
 This service provides a simple sanity check on external automation requests. It also queues requests and tags them with unique identifiers, feeding them into the system one at a time.
@@ -73,7 +74,7 @@ This service also includes a parameter that allows an optional ''timeout'' value
 |-
 |
 <pre>(0 ms work)</pre>
-| Add to internal storage for use in validation step '''idle''' -&gt; '''idle''', add to storage '''busy''' -&gt; '''busy''', add to storage
+| Add to internal storage for use in validation step<br> '''idle''' -&gt; '''idle''', add to storage<br> '''busy''' -&gt; '''busy''', add to storage
 |-
 | ''KeepOutZone''
 | Polygon description of a region in which vehicles must not travel. If referenced by the ''OperatingRegion'' in the ''AutomationRequest'', zone must exist for request to be valid.
