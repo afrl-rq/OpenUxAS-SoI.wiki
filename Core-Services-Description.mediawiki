@@ -1,6 +1,6 @@
 This is the pretty-printed version of: [https://github.com/afrl-rq/OpenUxAS/blob/develop/doc/reference/UserManual/Services/CoreServices.md ./doc/reference/UserManual/Services/CoreServices.md]. It was generated using the command:<br> <pre>pandoc -f markdown -t mediawiki -o CoreServices.html CoreServices.md</pre>
 
-This wikipage was last updated: 2017-07-17, 4:56pm.
+This wikipage was last updated: 2017-07-18, 10:17am.
 
 __TOC__
 
@@ -21,7 +21,6 @@ __TOC__
 * WaypointPlanManagerService
 
 =Service and Message Descriptions=
-
 == AutomationRequestValidatorService ==
 
 This service provides a simple sanity check on external automation requests. It also queues requests and tags them with unique identifiers, feeding them into the system one at a time.
@@ -351,14 +350,26 @@ Note that every aggregate route request corresponds to a separate internal check
 !width="31%"| Message Subscription
 !width="68%"| Description
 |-
-| ''RouteRequest'' (3 ms work)
+| ''RouteRequest''
 | Primary message that requests a large number of routes for potentially heterogeneous vehicles. The ''Aggregator'' will make a series of ''RoutePlanRequests'' to the appropriate planners to fulfill this request.
 |-
-| ''EntityConfiguration'' (0 ms work)
+|
+<pre>(1 ms work)</pre>
+| '''idle''' -&gt; '''pending''', indexed by ''RouteRequest'' request ID, create a checklist of expected responses. Emit a number of ''RoutePlanRequest'' messages equal to the number of vehicles in the <code>VehicleID</code> field of the original ''RouteRequest''
+|-
+| ''EntityConfiguration''
 | Vehicle capabilities (e.g. allowable speeds) are described by entity configuration messages. This service uses the ''EntityConfiguration'' to determine which type of vehicle corresponds to a specific ID so that ground planners are used for ground vehicles and air planners are used for aircraft.
 |-
-| ''RoutePlanResponse'' (1 ms work)
+|
+<pre>(0 ms work)</pre>
+| No state change. Store to identify appropriate route planner by vehicle ID.
+|-
+| ''RoutePlanResponse''
 | This message is the fulfillment of a single vehicle route plan request which the ''Aggregator'' catalogues until the complete set of expected responses is received.
+|-
+|
+<pre>(1 ms work)</pre>
+| Store response and check to see if this message completes any checklist. If a checklist is complete, use the corresponding request ID to create a complete ''RouteResponse'' message. Emit ''RouteResponse'' and '''pending''' -&gt; '''idle'''.
 |}
 
 {|
@@ -384,17 +395,33 @@ Note that the ''AutomationValidatorService'' ensures that only a single ''Unique
 !width="31%"| Message Subscription
 !width="68%"| Description
 |-
-| ''UniqueAutomationRequest'' (1 ms work)
+| ''UniqueAutomationRequest''
 | Primary message that initiates the collection of options sent from each ''Task'' via the ''TaskPlanOptions'' message. A list of all ''Tasks'' included in the ''UniqueAutomationRequest'' is made upon reception of this message and later used to ensure that all included ''Tasks'' have responded.
 |-
-| ''TaskPlanOptions'' (2 ms work)
-| Primary message from ''Tasks'' that prescribe available start and end locations for each option as well as cost to complete the option. In the '''RoutePending''' state, the ''Collector'' will use the current location of the vehicle to create paths from each vehicle to each task option and from each task option to every other task option.
+|
+<pre>(1 ms work)</pre>
+| '''Idle''' -&gt; '''OptionsWait''', create checklist of expected task options.
 |-
-| ''EntityState'' (0 ms work)
+| ''TaskPlanOptions''
+| Primary message from ''Tasks'' that prescribe available start and end locations for each option as well as cost to complete the option. Once all expected ''TaskPlanOptions'' have been received, the ''Collector'' will use the current locations of the vehicles to request paths from each vehicle to each task option and from each task option to every other task option.
+|-
+|
+<pre>(1 ms work)</pre>
+| Store task options and check to see if this message completes the checklist. If the checklist is complete, create a series of ''RoutePlanRequest'' messages to find routes from the current locations of vehicles to each task and from each task to every other task. Emit this series of ''RoutePlanRequest'' messages, '''OptionsWait''' -&gt; '''RoutePending'''.
+|-
+| ''EntityState''
 | Describes the actual state of a vehicle in the system including position, speed, and fuel status. This message is used to create routes and cost estimates from the associated vehicle position and heading to the task option start locations.
 |-
-| ''RoutePlanResponse'' (2 ms work)
+|
+<pre>(0 ms work)</pre>
+| No state change. Store for use in requesting routes from vehicle positions to task start locations.
+|-
+| ''RoutePlanResponse''
 | This message is the fulfillment of a single vehicle route plan request which the ''Collector'' catalogues until the complete set of expected responses is received.
+|-
+|
+<pre>(1 ms work)</pre>
+| Store response and check to see if this message completes the cost matrix. If so, emit ''AssignmentCostMatrix'' and '''RoutePending''' -&gt; '''Idle'''.
 |}
 
 {|
@@ -426,14 +453,26 @@ The behavior of the ''AssignmentTreeBranchBoundService'' is straight-foward. Upo
 !width="31%"| Message Subscription
 !width="68%"| Description
 |-
-| ''UniqueAutomationRequest'' (0 ms work)
+| ''UniqueAutomationRequest''
 | Sentinel message that initiates the collection of options sent from each ''Task'' via the ''TaskPlanOptions'' message. A list of all ''Tasks'' included in the ''UniqueAutomationRequest'' is made upon reception of this message and later used to ensure that all included ''Tasks'' have responded.
 |-
-| ''TaskPlanOptions'' (0 ms work)
+|
+<pre>(0 ms work)</pre>
+| '''idle''' -&gt; '''wait''', store request ID for identification of corresponding ''TaskPlanOptions'' and ''AssignmentCostMatrix''.
+|-
+| ''TaskPlanOptions''
 | Primary message from ''Tasks'' that prescribe available start and end locations for each option as well as cost to complete the option. In the '''wait''' state, this service will store all reported options for use in calculating mission cost for vehicles when considering possible assignments.
 |-
-| ''AssignmentCostMatrix'' (1500 ms work)
+|
+<pre>(0 ms work)</pre>
+| No state change. Store cost of each task option for look-up during optimization.
+|-
+| ''AssignmentCostMatrix''
 | Primary message that initiates the task assignment optimization. This message contains the task-to-task routing cost estimates and is a key factor in determining which vehicle could most efficiently reach a ''Task''. Coupled with the on-task costs captured in the ''TaskPlanOptions'', a complete reasoning over both traveling to and completing a ''Task'' can be looked up during the search over possible ''Task'' orderings.
+|-
+|
+<pre>(1500 ms work)</pre>
+| Using the cost of each task option (from the stored ''TaskPlanOptions'' messages) and the cost for each vehicle to reach each option (from ''AssignmentCostMatrix''), perform an optimization attempting to find the minimal cost mission that adheres to the Process Algebra contraints. Upon completion, emit ''TaskAssignmentSummary'' and '''wait''' -&gt; '''idle'''.
 |}
 
 {|
@@ -460,17 +499,33 @@ Once all ''Tasks'' have reponded with a ''TaskImplementationResponse'', the ''Pl
 !width="31%"| Message Subscription
 !width="68%"| Description
 |-
-| ''TaskAssignmentSummary'' (2 ms work)
+| ''TaskAssignmentSummary''
 | Primary message that dictates the proper order and vehicle assignment to efficiently carry out the requested mission. Upon reception of this messsage, the ''PlanBuilderService'' queries each ''Task'' in order for the final waypoint paths.
 |-
-| ''EntityState'' (0 ms work)
+|
+<pre>(2 ms work)</pre>
+| '''idle''' -&gt; '''busy''', create a queue of ordered ''TaskImplementationRequest'' messages in the order prescribed by the ''TaskAssignmentSummary''. Emit request at top of queue.
+|-
+| ''EntityState''
 | Describes the actual state of a vehicle in the system including position, speed, and fuel status. This message is used to inform the first ''Task'' of the location of the vehicles. Subsequent ''Tasks'' use the predicted positions and headings of vehicles after previous ''Tasks'' have reported waypoints earlier in the mission.
 |-
-| ''TaskImplementationResponse'' (2 ms work)
+|
+<pre>(0 ms work)</pre>
+| No state change. Store for use in creating ''TaskImplementationRequest'' messages.
+|-
+| ''TaskImplementationResponse''
 | Primary message that each ''Task'' reports to inform this service of the precise waypoints that need to be followed to reach the ''Task'' and carry it out correctly. The ordered collection of these messages are used to build the final ''UniqueAutomationResponse''.
 |-
-| ''UniqueAutomationRequest'' (0 ms work)
+|
+<pre>(2 ms work)</pre>
+| Remove top of task request queue and update predicted locations of vehicles. If task request queue is not empty, configure request at top of queue with predicted vehicle positions and emit the corresponding ''TaskImplementationRequest'' message. If queue is empty, '''busy''' -&gt; '''idle'''.
+|-
+| ''UniqueAutomationRequest''
 | Informs this service of a new mission request in the system. Contains the desired starting locations and headings of the vehicles that are to be considered as part of the solution.
+|-
+|
+<pre>(0 ms work)</pre>
+| No state change. Store for use in creating ''TaskImplementationRequest'' messages. Note, positions in ''UniqueAutomationRequest'' override reported state positions stored when ''EntityState'' messages are received.
 |}
 
 {|
